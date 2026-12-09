@@ -1,173 +1,173 @@
 <div align="center">
 
-# Sorter — كاشف الرسائل المزعجة
+# Sorter — Email Spam Detection
 
-**تطبيق تعليمي يشرح تصنيف الرسائل عمليًا: جرّب رسالة، شاهد قرار النموذج على المخطط، ثم صحّح له ليتعلّم.**
+**An interactive, lecture-style project that shows how a spam classifier makes decisions—and lets you teach it with feedback.**
 
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
 ![Flask](https://img.shields.io/badge/Flask-web%20app-000000?logo=flask&logoColor=white)
 ![scikit--learn](https://img.shields.io/badge/scikit--learn-TF--IDF%20%2B%20Logistic%20Regression-F7931E?logo=scikitlearn&logoColor=white)
 ![License](https://img.shields.io/badge/License-not%20specified-lightgrey)
 
-[ابدأ التثبيت](#تشغيل-المشروع) · [كيف يعمل؟](#كيف-يعمل) · [إعداد-Google-Gmail](#إعداد-google-gmail) · [واجهات-البرمجة](#واجهات-البرمجة)
+[Get started](#run-the-project) · [How it works](#how-it-works) · [Gmail setup](#connect-google-gmail) · [API](#api-endpoints)
 
 <br>
 
-![عرض متحرك يوضح انتقال الرسالة بين جهتي Ham وSpam](classifier-demo.svg)
+![Animated illustration of a message moving between the Ham and Spam sides](classifier-demo.svg)
 
 </div>
 
-> **باختصار:** الصق رسالة لتحصل على تصنيف Ham أو Spam ودرجة الثقة. يضع التطبيق الرسالة على مخطط تعليمي، ويتيح إرسال ملاحظتك لتُحفظ الرسالة في ملف البيانات ويُعاد تدريب النموذج.
+> **In short:** Paste a message to get a Ham or Spam prediction and confidence score. See it on a model decision chart, then confirm or correct the prediction to add feedback and retrain the model.
 
-## محتويات المشروع
+## Contents
 
 <details>
-<summary>افتح الفهرس</summary>
+<summary>Open the table of contents</summary>
 
-- [لماذا هذا المشروع؟](#لماذا-هذا-المشروع)
-- [الخصائص](#الخصائص)
-- [نظرة سريعة على البيانات](#نظرة-سريعة-على-البيانات)
-- [كيف يعمل](#كيف-يعمل)
-- [تشغيل المشروع](#تشغيل-المشروع)
-- [إعداد Google Gmail](#إعداد-google-gmail)
-- [واجهات البرمجة](#واجهات-البرمجة)
-- [هيكل الملفات](#هيكل-الملفات)
-- [ملاحظات وحدود الاستخدام](#ملاحظات-وحدود-الاستخدام)
+- [Why this project?](#why-this-project)
+- [Features](#features)
+- [Dataset at a glance](#dataset-at-a-glance)
+- [How it works](#how-it-works)
+- [Run the project](#run-the-project)
+- [Connect Google Gmail](#connect-google-gmail)
+- [API endpoints](#api-endpoints)
+- [Project structure](#project-structure)
+- [Notes and limitations](#notes-and-limitations)
 
 </details>
 
-## لماذا هذا المشروع؟
+## Why this project?
 
-Sorter مشروع تعليمي بطابع المحاضرة، يجمع بين نموذج تعلم آلي وواجهة ويب تفاعلية. الهدف أن ترى أثر قرار التصنيف ومكان الرسالة بالنسبة إلى حد القرار، بدل أن تحصل على نتيجة مخفية داخل صندوق أسود.
+Sorter is an educational web app that pairs a machine-learning model with a visual interface. Instead of hiding the prediction, it shows where a message lands relative to the decision boundary and how user feedback changes the training data.
 
-## الخصائص
+## Features
 
-| الخاصية | ماذا تفعل؟ |
+| Feature | What it does |
 |---|---|
-| فحص رسالة مباشرة | الصق نصًا، واعرف إن كان Ham (رسالة سليمة) أو Spam (رسالة مزعجة)، مع درجة الثقة. |
-| مخطط تصنيف تفاعلي | يعرض رسائل البيانات والأخطاء، ويضع رسالتك كنجمة مع خط إرشادي إلى موقعها. |
-| ملاحظات المستخدم | أكّد القرار أو صحّحه؛ تُضاف الرسالة إلى `emails.csv` ويُعاد تدريب النموذج. |
-| Gmail للقراءة فقط | بعد إعداد OAuth، يفحص أحدث 20 رسالة في صندوق الوارد، ويعرض الموضوع والمرسل والنتيجة. |
-| تصميم متجاوب | واجهة تعمل على الشاشات الكبيرة والهواتف، مع حالات خطأ وتأكيد واضحة. |
+| Classify a message | Paste text to see a Ham (legitimate) or Spam prediction and its confidence. |
+| Explore the decision chart | View dataset examples and mistakes; your message appears as a star with a guide arrow. |
+| Give feedback | Confirm or correct a prediction. The message is saved to `emails.csv`, then the model is retrained. |
+| Check a Gmail inbox | Optionally connect Google and classify the latest 20 inbox messages. Access is read-only. |
+| Responsive interface | Use the app on desktop or mobile, with clear result and error states. |
 
-## نظرة سريعة على البيانات
+## Dataset at a glance
 
-يقرأ التطبيق ملف `emails.csv`، الذي يحتوي عمودين: `Category` و`Message`.
+The app reads `emails.csv`, with two columns: `Category` and `Message`.
 
-| الوصف | العدد |
+| Label | Messages |
 |---|---:|
-| إجمالي الرسائل | 5,577 |
+| Total | 5,577 |
 | Ham | 4,828 |
 | Spam | 749 |
 
-يقسم التدريب البيانات بشكل طبقي إلى 80% للتدريب و20% للتقييم، ببذرة ثابتة `random_state=42`. يعرض التطبيق الدقة ومعدل الخطأ على جزء التقييم.
+Training uses a stratified 80/20 train/test split with `random_state=42`. The displayed accuracy and error rate are measured on the held-out test split.
 
-## كيف يعمل
+## How it works
 
 ```mermaid
 flowchart LR
-    A[رسالة نصية] --> B[تطبيع النص]
-    B --> C[ميزات TF-IDF للكلمات والحروف]
+    A[Message text] --> B[Normalize text]
+    B --> C[Word and character TF-IDF]
     C --> D[Logistic Regression]
-    D --> E{درجة القرار}
-    E -->|أقل من صفر| F[Ham]
-    E -->|صفر أو أكثر| G[Spam]
-    F --> H[درجة الثقة والمخطط]
+    D --> E{Decision score}
+    E -->|Below zero| F[Ham]
+    E -->|Zero or above| G[Spam]
+    F --> H[Confidence and chart]
     G --> H
-    H --> I{ملاحظة المستخدم}
-    I -->|تأكيد أو تصحيح| J[حفظ الرسالة في CSV]
-    J --> K[إعادة التدريب]
+    H --> I{User feedback}
+    I -->|Confirm or correct| J[Save to CSV]
+    J --> K[Retrain model]
     K --> H
 ```
 
 <details>
-<summary>تفاصيل النموذج ومعنى المخطط</summary>
+<summary>Model and chart details</summary>
 
-1. يُحوّل النص إلى أحرف صغيرة، وتُستبدل الروابط والأرقام والعملات بعلامات موحدة.
-2. يجمع التطبيق بين تمثيل TF‑IDF للكلمات المتجاورة (حتى كلمتين) وتمثيل للأحرف (من حرفين إلى خمسة).
-3. يتعلم `LogisticRegression` بوزن متوازن للفئات حتى لا يتجاهل فئة Spam الأقل عددًا.
-4. الحد الفاصل هو درجة قرار صفر: القيم السالبة تعني Ham والموجبة تعني Spam. البعد الرأسي في المخطط أُنشئ باستخدام `TruncatedSVD` للعرض فقط؛ لا يغيّر قرار التصنيف.
-5. تظهر علامة × للأخطاء في عينة التقييم. بعد الملاحظة، تُضاف الرسالة بتصنيفها الصحيح ثم يُعاد التدريب على البيانات المحدثة.
+1. Text is lowercased; URLs, numbers, and currency symbols are replaced with common tokens.
+2. Word TF-IDF features include unigrams and bigrams. Character TF-IDF features use n-grams from 2 to 5 characters.
+3. `LogisticRegression` uses balanced class weights to account for the smaller Spam class.
+4. The decision boundary is a score of zero: negative scores predict Ham and non-negative scores predict Spam. `TruncatedSVD` supplies the chart's vertical coordinate for visualization only; it does not affect the prediction.
+5. Cross marks show mistakes on the held-out test split. After feedback, the corrected message is appended to the CSV and the model is trained again.
 
 </details>
 
-## تشغيل المشروع
+## Run the project
 
-### المتطلبات
+### Requirements
 
-- Python 3.10 أو أحدث.
-- ملف البيانات `emails.csv` الموجود في المشروع.
-- اتصال بالإنترنت مطلوب فقط عند استخدام خط Google Fonts أو ربط Gmail.
+- Python 3.10 or newer.
+- The included `emails.csv` dataset.
+- Internet access is only needed for Google Fonts and the optional Gmail connection.
 
-### التثبيت والتشغيل
+### Install and start
 
-من مجلد المشروع:
+From the project directory:
 
-```bash
-# Windows PowerShell
+```powershell
 py -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
 python app.py
 ```
 
-ثم افتح [http://localhost:5000](http://localhost:5000).
+Then open [http://localhost:5000](http://localhost:5000).
 
-> في أول تشغيل، يدرّب التطبيق النموذج من `emails.csv`؛ قد يستغرق ذلك بضع ثوانٍ. شغّل الأمر من مجلد المشروع حتى يجد ملف البيانات.
+> The model is trained from `emails.csv` when the app starts, which may take a few seconds. Run `app.py` from the project directory so it can find the dataset.
 
-## إعداد Google Gmail
+## Connect Google Gmail
 
-ربط Gmail اختياري. التطبيق يطلب نطاق `gmail.readonly` ويقرأ أحدث 20 رسالة من صندوق الوارد؛ لا يرسل الرسائل أو يحذفها أو ينقلها.
+Gmail integration is optional. The app requests the `gmail.readonly` scope and reads the latest 20 inbox messages. It cannot send, delete, or move messages.
 
 <details>
-<summary>خطوات إعداد OAuth للتشغيل المحلي</summary>
+<summary>Local OAuth setup</summary>
 
-1. أنشئ OAuth Client في Google Cloud Console بنوع **Web application**، وفعّل Gmail API.
-2. أضف عنوان إعادة التوجيه التالي إلى إعدادات العميل: `http://localhost:5000/oauth2callback`.
-3. نزّل ملف OAuth client واحفظه محليًا باسم `client_secret.json` بجوار `app.py`، أو خزّنه في مسار آمن آخر.
-4. عند استخدام مسار مختلف، عيّنه في متغير البيئة `GOOGLE_CLIENT_SECRETS_FILE` قبل تشغيل `app.py`.
-5. اضغط **Connect Google** في الواجهة، ثم أكمل تسجيل الدخول والموافقة.
+1. In Google Cloud Console, create an OAuth client of type **Web application** and enable the Gmail API.
+2. Add this authorized redirect URI: `http://localhost:5000/oauth2callback`.
+3. Download the OAuth client JSON and save it locally as `client_secret.json` beside `app.py`, or keep it at another secure path.
+4. If you use another path, set the `GOOGLE_CLIENT_SECRETS_FILE` environment variable before starting the app.
+5. Click **Connect Google** in the app and complete Google's sign-in and consent flow.
 
-ملف `client_secret.json` مُستثنى من Git عبر `.gitignore`. لا ترفعه إلى مستودع أو تشاركه. يستخدم التطبيق إعادة التوجيه المحلي المخصصة لـ `localhost`.
+`client_secret.json` is excluded by `.gitignore`. Never commit or share it. The app uses the local `localhost` redirect URI.
 
 </details>
 
-### مفتاح جلسة Flask
+### Flask session key
 
-للتشغيل المحلي ينشئ التطبيق مفتاح جلسة عشوائيًا عند بدء التشغيل. إذا كنت تحتاج ثبات الجلسة بين مرات التشغيل، اضبط `SECRET_KEY` على قيمة عشوائية خاصة في بيئتك، ولا تضعها في Git. يحتوي `.env.example` على أسماء المتغيرات المطلوبة؛ التطبيق لا يحمّل ملفات `.env` تلقائيًا.
+For local use, Flask gets a random session key each time the app starts. To keep sessions valid across restarts, set `SECRET_KEY` to a private random value in your environment. Do not commit it. `.env.example` lists the variable names; the app does not load `.env` files automatically.
 
-## واجهات البرمجة
+## API endpoints
 
-| المسار | الطريقة | الوظيفة |
+| Route | Method | Purpose |
 |---|---|---|
-| `/` | `GET` | عرض واجهة التطبيق. |
-| `/api/check` | `POST` | تصنيف النص المُرسل في JSON مثل `{"text":"رسالة للتصنيف"}`. |
-| `/api/graph` | `GET` | بيانات نقاط المخطط والدقة والأخطاء. |
-| `/api/feedback` | `POST` | حفظ التصحيح وإعادة التدريب. |
-| `/api/status` | `GET` | معرفة حالة ربط Gmail. |
-| `/api/inbox` | `GET` | تصنيف أحدث 20 رسالة بعد الاتصال. |
-| `/login` و`/logout` | `GET` | بدء تسجيل الدخول وفصل الحساب. |
+| `/` | `GET` | Serve the web interface. |
+| `/api/check` | `POST` | Classify JSON such as `{"text":"message to classify"}`. |
+| `/api/graph` | `GET` | Return chart points, accuracy, and error data. |
+| `/api/feedback` | `POST` | Save a correction and retrain the model. |
+| `/api/status` | `GET` | Check whether Gmail is connected. |
+| `/api/inbox` | `GET` | Classify the latest 20 inbox messages after connecting. |
+| `/login` and `/logout` | `GET` | Start sign-in and disconnect the account. |
 
-## هيكل الملفات
+## Project structure
 
 ```text
-├── app.py                  # تدريب النموذج وخادم Flask وواجهات API وOAuth
-├── index.html              # الواجهة والتفاعل ورسم المخطط
-├── emails.csv              # بيانات Ham وSpam التي يبدأ منها التدريب
-├── requirements.txt        # حزم Python المطلوبة
-├── .env.example            # أسماء إعدادات البيئة، بلا أسرار
-├── .gitignore              # استثناء الأسرار والبيئة المحلية
-└── classifier-demo.svg     # رسم توضيحي متحرك لقسم README
+├── app.py                 # Model training, Flask server, API routes, and OAuth
+├── index.html             # Interface, interaction, and chart rendering
+├── emails.csv             # Ham and Spam training data
+├── requirements.txt       # Python dependencies
+├── .env.example           # Environment variable names, no secrets
+├── .gitignore             # Excludes credentials and local environment files
+└── classifier-demo.svg    # Animated illustration used in this README
 ```
 
-## ملاحظات وحدود الاستخدام
+## Notes and limitations
 
-- البيانات المتاحة في هذا المشروع رسائل قصيرة مصنّفة، بينما رسائل Gmail تُختصر إلى الموضوع ومقتطف الرسالة. قد يختلف أداء النموذج على بريد حقيقي عن نتيجة التقييم على هذه البيانات.
-- درجة الثقة مؤشر ناتج عن النموذج، وليست ضمانًا لصحة القرار. راجع الرسالة بنفسك قبل اتخاذ أي إجراء.
-- التصحيح يضيف الرسالة إلى `emails.csv` محليًا، لذلك سيغيّر ملف البيانات بعد التشغيل.
-- المشروع مثال تعليمي محلي؛ مسار OAuth ومفتاح الجلسة الافتراضيان ليسا إعداد نشر إنتاجي.
-- لم يُحدّد ملف ترخيص في المشروع. أضف ترخيصًا مناسبًا قبل إعادة توزيع المشروع.
+- The bundled dataset contains short labeled messages, while Gmail messages are represented by their subject and snippet. Results on real email may differ from the dataset evaluation.
+- Confidence is a model estimate, not a guarantee. Review messages before acting on a prediction.
+- Feedback appends messages to the local `emails.csv`, so the data file changes when feedback is submitted.
+- This is an educational local project. Its local OAuth redirect and default session-key behavior are not a production deployment configuration.
+- The project does not specify a license. Add an appropriate license before redistributing it.
 
 ---
 
-<div align="center">بُني للتعلّم، صُمّم لتوضيح طريقة اتخاذ القرار.</div>
+<div align="center">Built for learning. Designed to make model decisions visible.</div>
+

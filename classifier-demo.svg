@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="300" viewBox="0 0 960 300" role="img" aria-labelledby="title desc">
+  <title id="title">Animated Sorter spam classification demo</title>
+  <desc id="desc">A message moves across a decision boundary from ham to spam and receives a confidence score.</desc>
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#10283b"/><stop offset="1" stop-color="#173f5b"/></linearGradient>
+    <linearGradient id="line" x2="1"><stop stop-color="#55d6a0"/><stop offset="1" stop-color="#ff7668"/></linearGradient>
+    <filter id="glow"><feGaussianBlur stdDeviation="7" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <rect width="960" height="300" rx="24" fill="url(#bg)"/>
+  <text x="48" y="58" fill="#f3f6f8" font-family="Segoe UI,Arial,sans-serif" font-size="24" font-weight="700">SORTER · EMAIL CLASSIFIER</text>
+  <text x="48" y="88" fill="#a9bfd0" font-family="Segoe UI,Arial,sans-serif" font-size="15">From message to model decision</text>
+  <rect x="48" y="120" width="864" height="112" rx="16" fill="#f8fbfd" opacity=".08" stroke="#aac2d2" stroke-opacity=".18"/>
+  <rect x="68" y="140" width="126" height="72" rx="12" fill="#163a45"/>
+  <text x="131" y="169" text-anchor="middle" fill="#6de0ae" font-family="Segoe UI,Arial,sans-serif" font-size="13" font-weight="700">HAM</text>
+  <text x="131" y="191" text-anchor="middle" fill="#c7d8e1" font-family="Segoe UI,Arial,sans-serif" font-size="12">safe side</text>
+  <rect x="766" y="140" width="126" height="72" rx="12" fill="#442b35"/>
+  <text x="829" y="169" text-anchor="middle" fill="#ff8879" font-family="Segoe UI,Arial,sans-serif" font-size="13" font-weight="700">SPAM</text>
+  <text x="829" y="191" text-anchor="middle" fill="#e3c4c3" font-family="Segoe UI,Arial,sans-serif" font-size="12">suspicious side</text>
+  <line x1="480" y1="126" x2="480" y2="226" stroke="#d8e5ec" stroke-opacity=".75" stroke-dasharray="5 7"/>
+  <text x="480" y="248" text-anchor="middle" fill="#a9bfd0" font-family="Segoe UI,Arial,sans-serif" font-size="12">decision boundary</text>
+  <path d="M205 176H740" stroke="url(#line)" stroke-opacity=".45" stroke-width="3" stroke-dasharray="4 11"/>
+  <g filter="url(#glow)">
+    <circle cy="176" r="20" fill="#ff786a" fill-opacity=".15" stroke="#ff786a" stroke-width="2">
+      <animate attributeName="cx" values="230;730;230" dur="5s" repeatCount="indefinite"/>
+      <animate attributeName="r" values="17;23;17" dur="1.3s" repeatCount="indefinite"/>
+    </circle>
+    <circle cy="176" r="6" fill="#fff">
+      <animate attributeName="cx" values="230;730;230" dur="5s" repeatCount="indefinite"/>
+    </circle>
+  </g>
+  <rect x="48" y="260" width="864" height="3" rx="2" fill="#d7e4ec" opacity=".15"/>
+  <rect x="48" y="260" width="0" height="3" rx="2" fill="#69dbaa">
+    <animate attributeName="width" values="0;864;0" dur="5s" repeatCount="indefinite"/>
+  </rect>
+</svg>

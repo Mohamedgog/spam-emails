@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sorter – check any email for spam</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#14324A;--paper:#F3F6F8;--card:#fff;--blue:#1D5FA8;--red:#D8402F;--green:#2E8B64;--mist:#DDE5EA;--soft:#5B7185}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.55 'Familjen Grotesk',system-ui,sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;max-width:1080px;margin:0 auto;padding:22px 24px}
+.brand{font-weight:700;font-size:24px;letter-spacing:-.02em;color:var(--ink);text-decoration:none}
+.btn{font:500 16px inherit;font-family:inherit;border-radius:10px;padding:11px 20px;cursor:pointer;text-decoration:none;display:inline-block;border:2px solid var(--blue)}
+.btn.solid{background:var(--blue);color:#fff}.btn.solid:hover{background:#174c87}
+.btn.ghost{background:transparent;color:var(--blue)}.btn.ghost:hover{background:#E4EDF7}
+.btn:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid #7FB0E6;outline-offset:2px}
+#account{display:flex;gap:14px;align-items:center;font-size:15px;color:var(--soft)}
+#account a.out{color:var(--soft)}
+main{max-width:1080px;margin:0 auto;padding:12px 24px 72px;display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start}
+h1{font-size:clamp(34px,5vw,54px);line-height:1.05;letter-spacing:-.03em;margin:28px 0 18px;font-weight:700}
+.lead{color:var(--soft);max-width:30em;margin:0 0 28px}
+.card{position:relative;background:var(--card);border-radius:14px;padding:34px 26px 26px;box-shadow:0 1px 0 var(--mist),0 14px 34px -22px rgba(20,50,74,.45);overflow:hidden}
+.card::before{content:"";position:absolute;inset:0 0 auto 0;height:9px;background:repeating-linear-gradient(135deg,var(--red) 0 14px,#fff 14px 24px,var(--blue) 24px 38px,#fff 38px 48px)}
+label{font-weight:500;display:block;margin-bottom:8px}
+textarea{width:100%;min-height:150px;resize:vertical;border:2px solid var(--mist);border-radius:10px;padding:14px;font:inherit;color:var(--ink);background:#FAFBFC}
+textarea:focus{border-color:var(--blue)}
+#result{margin-top:26px;display:none}
+#verdict{font-size:30px;font-weight:700;letter-spacing:-.02em;margin:0}
+#verdict.spam{color:var(--red)}#verdict.ham{color:var(--green)}
+#why{color:var(--soft);margin:4px 0 22px}
+h2{font-size:24px;letter-spacing:-.02em;margin:0 0 4px}
+#summary,.empty{color:var(--soft);margin:0 0 16px}
+ul{list-style:none;margin:0;padding:0}
+li{display:grid;grid-template-columns:76px 1fr auto;gap:14px;align-items:center;padding:14px 0;border-top:1px solid var(--mist)}
+.pill{font-weight:700;font-size:14px;text-align:center;border-radius:20px;padding:3px 0}
+.pill.spam{background:#FBE5E1;color:#A92C1E}.pill.ham{background:#DDF1E8;color:#1E6B49}
+.subj{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.from{font-size:14px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pct{font-size:14px;color:var(--soft)}
+.min{min-width:0}
+#error{color:#A92C1E;margin:14px 0 0;display:none}
+.wide{grid-column:1/-1}
+canvas{width:100%;height:380px;display:block;background:#fff;border-radius:12px;border:1px solid var(--mist)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:15px;color:var(--soft);margin:14px 0 0}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px}
+#stats{margin:0 0 14px}
+li{cursor:pointer}li:hover{background:#EDF2F6}
+.fb{background:#fff;border:1px solid var(--mist);border-radius:12px;padding:16px 18px;margin:0 0 14px}.fb[hidden]{display:none}
+.fbbtns{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 0}.fb p{margin:10px 0 0}
+@media(max-width:820px){main{grid-template-columns:1fr;gap:28px}}
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="/">Sorter</a>
+  <div id="account"><a class="btn ghost" href="/login">Connect Google</a></div>
+</header>
+
+<main>
+  <section>
+    <h1>Check an email before you trust it.</h1>
+    <p class="lead">Paste any message, or connect your Google account and Sorter checks your latest 20 emails. It only reads. It never deletes, moves or sends anything.</p>
+    <div class="card">
+      <label for="text">Email text</label>
+      <textarea id="text" placeholder="Paste the email here"></textarea>
+      <p style="margin:16px 0 0"><button class="btn solid" id="go">Check email</button></p>
+      <p id="error" role="alert"></p>
+      <div id="result" aria-live="polite">
+        <p id="verdict"></p>
+        <p id="why"></p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Your inbox</h2>
+    <p id="summary" class="empty">Connect Google to check your latest 20 emails.</p>
+    <ul id="list"></ul>
+  </section>
+
+  <section class="wide" id="graph">
+    <h2>How Sorter sees emails</h2>
+    <p id="stats" class="empty">Loading…</p>
+    <div class="fb" id="fb" hidden>
+      <strong>Was Sorter right about this email?</strong>
+      <div class="fbbtns"><button class="btn solid" id="yes">Yes, it's right</button><button class="btn ghost" id="no">No, it's wrong</button></div>
+      <p id="fbmsg" class="empty"></p>
+    </div>
+    <canvas id="plot" role="img" aria-label="Chart of dataset emails with your email marked by a star"></canvas>
+    <div class="legend"><span><i style="background:#2E8B64"></i>Ham</span><span><i style="background:#D8402F"></i>Spam</span><span><b>×</b> A mistake Sorter made</span><span><b>★</b> Your email</span></div>
+    <p id="where" class="empty" style="margin-top:14px">Check an email and it appears here as a star with a circle and an arrow.</p>
+  </section>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+const SERVER_DOWN = "Can't reach Sorter's server. Start app.py and open http://localhost:5000.";
+
+async function api(path, opts) {
+  let r;
+  try { r = await fetch(path, opts); } catch { throw new Error(SERVER_DOWN); }
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || "Something went wrong. Try again.");
+  return data;
+}
+function showError(msg) { const e = $("#error"); e.textContent = msg; e.style.display = msg ? "block" : "none"; }
+let G = null, current = null;
+
+async function loadGraph() {
+  try {
+    G = await api("/api/graph");
+    const xs = G.points.map(p => p[0]), ys = G.points.map(p => p[1]);
+    G.box = { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
+    $("#stats").textContent = `Sorter was right on ${G.accuracy}% of the emails it was tested on and wrong on ${G.error_rate}%. Each dot is one email.`;
+    plot();
+  } catch (e) { $("#stats").textContent = e.message; }
+}
+
+function explain(d) {
+  const spam = d.label === "spam";
+  $("#where").textContent = `Your email landed on the ${spam ? "spam" : "ham"} side of the line, so Sorter says ${spam ? "spam" : "ham"}. The further from the line, the more sure it is.`;
+}
+
+function show(d) {
+  current = d;
+  plot();
+  explain(d);
+  $("#fb").hidden = false;
+  $("#fbmsg").textContent = "";
+  $("#yes").disabled = $("#no").disabled = false;
+  $("#graph").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+async function sendFeedback(correct) {
+  if (!current || !current.text) return;
+  const msg = $("#fbmsg"), buttons = [$("#yes"), $("#no")];
+  buttons.forEach(b => b.disabled = true);
+  msg.textContent = "Saving and learning. This takes a few seconds.";
+  const post = (path, body) => api(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  try {
+    const d = await post("/api/feedback", { text: current.text, predicted: current.label, correct });
+    if (!d.saved) { msg.textContent = d.message; return; }
+    msg.textContent = `Thanks. Saved as ${d.label.toUpperCase()}. Sorter retrained and is now ${d.accuracy}% accurate on test emails (${d.rows} emails in total).`;
+    const fresh = await post("/api/check", { text: current.text });
+    fresh.text = current.text;
+    await loadGraph();
+    current = fresh; plot(); explain(fresh);
+  } catch (e) { msg.textContent = e.message; buttons.forEach(b => b.disabled = false); }
+}
+$("#yes").onclick = () => sendFeedback(true);
+$("#no").onclick = () => sendFeedback(false);
+
+function plot() {
+  if (!G) return;
+  const cv = $("#plot"), dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
+  cv.width = w * dpr; cv.height = h * dpr;
+  const c = cv.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  let { x0, x1, y0, y1 } = G.box;
+  if (current) { x0 = Math.min(x0, current.score); x1 = Math.max(x1, current.score); y0 = Math.min(y0, current.height); y1 = Math.max(y1, current.height); }
+  const px = x => 16 + (x - x0) / (x1 - x0) * (w - 32), py = y => h - 16 - (y - y0) / (y1 - y0 || 1) * (h - 32);
+  const zero = px(0);
+
+  c.fillStyle = "rgba(46,139,100,.08)"; c.fillRect(0, 0, zero, h);
+  c.fillStyle = "rgba(216,64,47,.08)"; c.fillRect(zero, 0, w - zero, h);
+  c.strokeStyle = "#14324A"; c.lineWidth = 2; c.beginPath(); c.moveTo(zero, 0); c.lineTo(zero, h); c.stroke();
+  c.font = "500 14px 'Familjen Grotesk', sans-serif"; c.fillStyle = "#5B7185";
+  c.textAlign = "right"; c.fillText("Ham", zero - 10, h - 10);
+  c.textAlign = "left"; c.fillText("Spam", zero + 10, h - 10);
+
+  for (const [x, y, spam] of G.points) {
+    c.fillStyle = spam ? "rgba(216,64,47,.45)" : "rgba(46,139,100,.45)";
+    c.beginPath(); c.arc(px(x), py(y), 2.6, 0, 6.283); c.fill();
+  }
+  c.strokeStyle = "#14324A"; c.lineWidth = 2;
+  for (const [x, y] of G.errors) {
+    const a = px(x), b = py(y);
+    c.beginPath(); c.moveTo(a - 4, b - 4); c.lineTo(a + 4, b + 4); c.moveTo(a + 4, b - 4); c.lineTo(a - 4, b + 4); c.stroke();
+  }
+  if (!current) return;
+
+  const sx = px(current.score), sy = py(current.height);
+  c.strokeStyle = "#1D5FA8"; c.lineWidth = 3; c.beginPath(); c.arc(sx, sy, 20, 0, 6.283); c.stroke();
+  c.fillStyle = "#14324A"; c.beginPath();
+  for (let i = 0; i < 10; i++) { const r = i % 2 ? 5 : 12, a = -Math.PI / 2 + i * Math.PI / 5; c.lineTo(sx + r * Math.cos(a), sy + r * Math.sin(a)); }
+  c.closePath(); c.fill();
+
+  const bw = 200, bh = 52, bx = sx < w / 2 ? w - bw - 20 : 20, by = 20;
+  c.fillStyle = "#fff"; c.strokeStyle = "#1D5FA8"; c.lineWidth = 2;
+  c.beginPath(); c.roundRect(bx, by, bw, bh, 10); c.fill(); c.stroke();
+  c.fillStyle = "#14324A"; c.textAlign = "left";
+  c.font = "700 15px 'Familjen Grotesk', sans-serif"; c.fillText("Your email", bx + 14, by + 22);
+  c.font = "500 14px 'Familjen Grotesk', sans-serif";
+  c.fillText(`${current.label === "spam" ? "Spam" : "Ham"}, ${current.confidence}% sure`, bx + 14, by + 41);
+
+  const ax = sx < w / 2 ? bx : bx + bw, ay = by + bh / 2;
+  const ang = Math.atan2(sy - ay, sx - ax), ex = sx - 24 * Math.cos(ang), ey = sy - 24 * Math.sin(ang);
+  c.strokeStyle = "#1D5FA8"; c.lineWidth = 2.5;
+  c.beginPath(); c.moveTo(ax, ay); c.lineTo(ex, ey);
+  for (const d of [-0.45, 0.45]) { c.moveTo(ex, ey); c.lineTo(ex - 11 * Math.cos(ang + d), ey - 11 * Math.sin(ang + d)); }
+  c.stroke();
+}
+window.addEventListener("resize", plot);
+
+$("#go").onclick = async () => {
+  const text = $("#text").value.trim();
+  showError("");
+  if (!text) { showError("Paste an email first."); return; }
+  try {
+    const d = await api("/api/check", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text }) });
+    const spam = d.label === "spam";
+    $("#verdict").textContent = spam ? "Spam" : "Ham";
+    $("#verdict").className = spam ? "spam" : "ham";
+    $("#why").textContent = `Sorter is ${d.confidence}% sure. There is a ${(100 - d.confidence).toFixed(1)}% chance this is wrong.`;
+    $("#result").style.display = "block";
+    d.text = text;
+    show(d);
+  } catch (e) { showError(e.message); }
+};
+
+function row(m) {
+  const li = document.createElement("li");
+  const pill = document.createElement("span"); pill.className = "pill " + m.label; pill.textContent = m.label === "spam" ? "Spam" : "Ham";
+  const mid = document.createElement("div"); mid.className = "min";
+  const s = document.createElement("div"); s.className = "subj"; s.textContent = m.subject || "(no subject)";
+  const f = document.createElement("div"); f.className = "from"; f.textContent = m.from;
+  mid.append(s, f);
+  const p = document.createElement("span"); p.className = "pct"; p.textContent = m.confidence + "%";
+  li.append(pill, mid, p);
+  li.tabIndex = 0;
+  li.onclick = () => show(m);
+  li.onkeydown = e => { if (e.key === "Enter") show(m); };
+  return li;
+}
+
+async function init() {
+  let st;
+  try { st = await api("/api/status"); } catch (e) { $("#summary").textContent = e.message; return; }
+  if (!st.connected) return;
+  const acc = $("#account"); acc.textContent = "";
+  const who = document.createElement("span"); who.textContent = st.email;
+  const out = document.createElement("a"); out.className = "out"; out.href = "/logout"; out.textContent = "Disconnect";
+  acc.append(who, out);
+  $("#summary").textContent = "Checking your latest emails…";
+  try {
+    const d = await api("/api/inbox");
+    const flagged = d.emails.filter(m => m.label === "spam").length;
+    $("#summary").textContent = d.emails.length ? `${flagged} of ${d.emails.length} emails look like spam.` : "Your inbox is empty.";
+    $("#list").replaceChildren(...d.emails.map(row));
+  } catch (e) { $("#summary").textContent = e.message; }
+}
+init();
+loadGraph();
+</script>
+</body>
+</html>

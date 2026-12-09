@@ -13,7 +13,7 @@
 
 <br>
 
-![عرض متحرك يوضح انتقال الرسالة بين جهتي Ham وSpam](assets/classifier-demo.svg)
+![عرض متحرك يوضح انتقال الرسالة بين جهتي Ham وSpam](classifier-demo.svg)
 
 </div>
 
@@ -157,8 +157,7 @@ python app.py
 ├── requirements.txt        # حزم Python المطلوبة
 ├── .env.example            # أسماء إعدادات البيئة، بلا أسرار
 ├── .gitignore              # استثناء الأسرار والبيئة المحلية
-└── assets/
-    └── classifier-demo.svg # رسم توضيحي متحرك لقسم README
+└── classifier-demo.svg     # رسم توضيحي متحرك لقسم README
 ```
 
 ## ملاحظات وحدود الاستخدام
